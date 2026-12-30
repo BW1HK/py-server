@@ -1,52 +1,164 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <title>Login va Register</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login va Register</title>
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#eef2fb; --text:#0b0b0f; --muted:#62636b; --blue:#0071e3;
+    --glass:rgba(255,255,255,.52); --field:rgba(255,255,255,.66);
+    --edge:rgba(255,255,255,.85); --line:rgba(60,60,67,.18);
+    --ok:#137a32; --bad:#c6211a;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#05060d; --text:#f5f5f7; --muted:#a6a7b0; --blue:#0a84ff;
+      --glass:rgba(36,38,52,.52); --field:rgba(255,255,255,.08);
+      --edge:rgba(255,255,255,.18); --line:rgba(255,255,255,.14);
+      --ok:#4ade80; --bad:#ff6961;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+    padding:24px 16px;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  }
+  /* Shisha ortidagi rangli fon */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(circle at 18% 22%,#5ac8fa 0,transparent 34%),
+      radial-gradient(circle at 84% 30%,#bf5af2 0,transparent 32%),
+      radial-gradient(circle at 62% 86%,#ff9f6e 0,transparent 34%),
+      radial-gradient(circle at 16% 82%,#3478f6 0,transparent 30%);
+    opacity:.65;
+  }
+  .glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(34px) saturate(180%);
+    backdrop-filter:blur(34px) saturate(180%);
+    border:1px solid var(--line);
+    box-shadow:inset 0 1px 1px var(--edge),inset 0 -1px 1px var(--edge),0 24px 60px rgba(10,20,60,.22);
+  }
+  main{width:100%;max-width:390px;border-radius:38px;padding:30px 20px 22px}
+  h1{font-size:34px;letter-spacing:-.02em;padding:0 6px 20px}
+
+  .segment{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;
+    padding:4px;margin-bottom:18px;border-radius:99px;background:var(--line);
+  }
+  .thumb{
+    position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+    border-radius:99px;background:var(--field);
+    box-shadow:inset 0 1px 1px var(--edge),0 3px 10px rgba(0,0,0,.14);
+    transition:transform .45s cubic-bezier(.3,1.35,.5,1);
+  }
+  .register .thumb{transform:translateX(100%)}
+  .segment button{
+    position:relative;border:0;background:none;color:var(--text);
+    font:600 14px/1 inherit;font-family:inherit;padding:11px 4px;border-radius:99px;cursor:pointer;
+  }
+
+  .group{border-radius:22px;background:var(--field);overflow:hidden}
+  .group input{
+    display:block;width:100%;height:54px;padding:0 18px;border:0;
+    background:transparent;color:var(--text);font:17px inherit;font-family:inherit;outline:none;
+  }
+  .group input + input{border-top:1px solid var(--line)}
+  .group input::placeholder{color:var(--muted)}
+  .group input:focus{background:rgba(0,113,227,.12)}
+
+  .primary{
+    width:100%;height:52px;margin-top:18px;border:0;border-radius:99px;
+    background:var(--blue);color:#fff;font:600 17px inherit;font-family:inherit;cursor:pointer;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 10px 24px rgba(0,113,227,.35);
+    transition:transform .15s,opacity .15s;
+  }
+  .primary:active{transform:scale(.97)}
+  .primary:disabled{opacity:.6;cursor:wait}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+  #natija{min-height:22px;margin-top:14px;text-align:center;font-size:15px;color:var(--muted)}
+  #natija.ok{color:var(--ok)}
+  #natija.bad{color:var(--bad)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (prefers-reduced-transparency:reduce){
+    .glass{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  }
+</style>
 </head>
 <body>
-  <h2>Ro'yxatdan o'tish / Kirish</h2>
+<main class="glass">
+  <h1 id="sarlavha">Kirish</h1>
 
-  <input type="text" id="login" placeholder="Login"><br><br>
-  <input type="password" id="parol" placeholder="Parol"><br><br>
+  <div class="segment" id="segment">
+    <span class="thumb"></span>
+    <button type="button" id="tabLogin" aria-pressed="true" onclick="rejim('/login')">Kirish</button>
+    <button type="button" id="tabRegister" aria-pressed="false" onclick="rejim('/register')">Ro'yxatdan o'tish</button>
+  </div>
 
-  <button onclick="yuborish('/register')">Ro'yxatdan o'tish</button>
-  <button onclick="yuborish('/login')">Kirish</button>
+  <form onsubmit="yuborish(event)">
+    <div class="group">
+      <input type="text" id="login" placeholder="Login" aria-label="Login" autocomplete="username" autocapitalize="none" required>
+      <input type="password" id="parol" placeholder="Parol" aria-label="Parol" autocomplete="current-password" required>
+    </div>
+    <button class="primary" id="tugma">Kirish</button>
+  </form>
 
-  <p id="natija"></p>
+  <p id="natija" role="status"></p>
+</main>
 
-  <script>
-    const API_URL = "";
+<script>
+  const API_URL = "";
+  const el = id => document.getElementById(id);
+  let endpoint = "/login";
 
-    async function yuborish(endpoint) {
-      const login = document.getElementById("login").value;
-      const parol = document.getElementById("parol").value;
-      const natijaEl = document.getElementById("natija");
+  function rejim(yangi) {
+    endpoint = yangi;
+    const reg = yangi === "/register";
+    el("segment").classList.toggle("register", reg);
+    el("tabLogin").setAttribute("aria-pressed", !reg);
+    el("tabRegister").setAttribute("aria-pressed", reg);
+    el("sarlavha").textContent = reg ? "Ro'yxatdan o'tish" : "Kirish";
+    el("tugma").textContent = reg ? "Ro'yxatdan o'tish" : "Kirish";
+    el("parol").autocomplete = reg ? "new-password" : "current-password";
+    xabar("");
+  }
 
-      try {
-        const response = await fetch(API_URL + endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            login: login,
-            parol: parol
-          })
-        });
+  function xabar(matn, turi = "") {
+    el("natija").textContent = matn;
+    el("natija").className = turi;
+  }
 
-        const data = await response.json();
+  async function yuborish(e) {
+    e.preventDefault();
+    el("tugma").disabled = true;
+    xabar("Kuting...");
 
-        if (!response.ok) {
-          natijaEl.innerText = "Xato (" + response.status + "): " + JSON.stringify(data.detail);
-          return;
-        }
+    try {
+      const response = await fetch(API_URL + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login: el("login").value, parol: el("parol").value })
+      });
+      const data = await response.json();
 
-        natijaEl.innerText = data.natija;
-      } catch (err) {
-        natijaEl.innerText = "Serverga ulanib bo'lmadi: " + err.message;
+      if (!response.ok) {
+        xabar("Xato (" + response.status + "): " + JSON.stringify(data.detail), "bad");
+      } else {
+        const yaxshi = /kirdingiz|o'tdingiz/.test(data.natija);
+        xabar(data.natija, yaxshi ? "ok" : "bad");
       }
+    } catch (err) {
+      xabar("Serverga ulanib bo'lmadi: " + err.message, "bad");
+    } finally {
+      el("tugma").disabled = false;
     }
-  </script>
+  }
+</script>
 </body>
 </html>
